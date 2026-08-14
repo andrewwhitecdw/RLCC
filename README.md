@@ -1,6 +1,6 @@
 # Reinforcement Learning for Datacenter Congestion Control
 RL-CC is an RDMA congestion control algorithm trained with the analytical deterministic policy gradient method (ADPG) [Tessler et al. (IAAI 2022)](https://ojs.aaai.org/index.php/AAAI/article/view/21535).  
-This repository conatins the source code and simulator used to train RL-CC for [Tessler et al. (IAAI 2022)](https://ojs.aaai.org/index.php/AAAI/article/view/21535) and [Fuhrer et al. (CCGrid 2023)](https://ieeexplore.ieee.org/document/10171517). 
+This repository contains the source code and simulator used to train RL-CC for [Tessler et al. (IAAI 2022)](https://ojs.aaai.org/index.php/AAAI/article/view/21535) and [Fuhrer et al. (CCGrid 2023)](https://ieeexplore.ieee.org/document/10171517). 
 
 
 ## 1. About the NVIDIA ConnectX-6Dx CC Simulator
@@ -65,8 +65,8 @@ agent_features:         "features used as input to policy, choices:
                          rtt_inflation, cur_rate, action, adpg_reward"
 history_length:         "number of past observations to use as input to the policy"
 evaluate:               "run agent in evaluation mode" 
-action_multiplier_dec:  "percent of action multiplyer for decreasing the transmission rate"
-action_multiplier_inc:  "percent of action multiplyer for increasing the transmission rate"
+action_multiplier_dec:  "percent of action multiplier for decreasing the transmission rate"
+action_multiplier_inc:  "percent of action multiplier for increasing the transmission rate"
 ```
 
 ### 3.2 CCsim Environment Parameters
@@ -80,18 +80,18 @@ multiprocess:        "run RL-CC on multiple processes in parallel"
 port_increment:      "RL-CC interacts with the NVIDIA CC simulator via a TCP socket. 
                       port_increment specifies which port to connect to."
 ```
-Specifying CC scenarios is done the following format: `<num_hosts>_<num_qps_per_hosts>_<scenario_type>_<test_type>`.
-The `<scenario_type>` choices are: `m2o` for many-to-one, `a2a` for all-to-all, `longshort` for long-short. The `<test_type>` choices are: `train` for training, `eval` for evaluation. When choosing CC scenarios, only a specific set of <num_hosts>_<num_qps_per_hosts> combinations ara possible, see `reinforcement_learning/configs/constants.py` for available combinations.  
+Specifying CC scenarios is done in the following format: `<num_hosts>_<num_qps_per_hosts>_<scenario_type>_<test_type>`.
+The `<scenario_type>` choices are: `m2o` for many-to-one, `a2a` for all-to-all, `longshort` for long-short. The `<test_type>` choices are: `train` for training, `eval` for evaluation. When choosing CC scenarios, only a specific set of <num_hosts>_<num_qps_per_hosts> combinations are possible, see `reinforcement_learning/configs/constants.py` for available combinations.  
 Users that are familiar with the OMNeT++ simulator can generate vector files in evaluation mode by specifying `_eval_vec` as the test type. 
 
 Usage Examples: 
 - many-to-one with 2 hosts and 1 qp per host for training - `2_1_m2o_train` 
-- all-to-all with 4 hosts and 8 qp per host for training - `4_8_a2a_train`
+- all-to-all with 4 hosts and 8 qps per host for training - `4_8_a2a_train`
 - long-short with  1 long flow, 7 short flows and 8 qps per flow for evaluation - `8_8_longshort_eval`
 
 ### 3.3 Training RL-CC
 RL-CC is trained for a pre-specified number of policy updates. After each update, the policy is saved as a checkpoint that corresponds to the total number of steps taken in the environment since the beginning.
-RL-CC training monitoring is done through weights and biases. The following parameters are logged and are used to determine model convergance: ***nack_ratio, cnp_ratio, rate, adpg_reward, rtt_inflation, bandwidth, bytes_sent, action, and loss***.  
+RL-CC training monitoring is done through weights and biases. The following parameters are logged and are used to determine model convergence: ***nack_ratio, cnp_ratio, rate, adpg_reward, rtt_inflation, bandwidth, bytes_sent, action, and loss***.  
 Below is the full list of training parameters. 
 ```yaml
 ## Training parameters
@@ -128,7 +128,7 @@ warmup_length:           "maximum number of steps in the environment when
 warmup_updates:          "number of policy updates for warmup stage"
 ## PPO
 actor_architecture:      "actor mlp architecture (see architecture above)"
-critic_architectur:      "critic mlp architecture (see architecture above)"
+critic_architecture:      "critic mlp architecture (see architecture above)"
 baseline_coeff:          "value function loss coefficient"
 entropy_coeff:           "entropy loss coefficient"
 use_gae:                 "use general advantage estimation"
@@ -157,8 +157,8 @@ limit_qps:               "maximum number of qps per host to log"
 ```   
 
 ### 3.4 Evaluating RL-CC
-An RL-CC model is evaluated by loading a trained model and running its policy in inference on desired scenarios. Each successfull CCsim run on ends with a .sca file that holds:  
-* information regarding the test that was preformed, how many hosts we had, how many flows, run timestamp, etc.
+An RL-CC model is evaluated by loading a trained model and running its policy in inference on desired scenarios. Each successful CCsim run ends with a .sca file that holds:  
+* information regarding the test that was performed, how many hosts we had, how many flows, run timestamp, etc.
 * Run statistics: bandwidth, packet latency, packet drops, and much more.  
 
 At the end of the evaluation phase the .sca files are automatically parsed to output key summary statistics to a .csv file for each scenario. The results can be found at: `nv_ccsim/sim/results`.  
